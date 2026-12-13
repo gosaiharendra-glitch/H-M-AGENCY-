@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HM Agency</title>
+<meta name="theme-color" content="#1e4d3b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HM Agency">
+<style>
+:root{
+  --bg:#f4f7f5;--card:#ffffff;--tx:#18221e;--mu:#5c6d65;--ac:#1e4d3b;--ac2:#2d6a52;--act:#ffffff;
+  --bd:#d7e2dc;--ok:#157347;--warn:#9a5b00;--bad:#b42318;--soft:#e9f2ed
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0f1613;--card:#18221d;--tx:#edf3ef;--mu:#9db0a6;--ac:#4ca682;--ac2:#3a8a6a;--act:#09130f;
+    --bd:#293a32;--ok:#5dd39e;--warn:#f3b455;--bad:#ff8b80;--soft:#1f3129
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  margin:0;padding:12px 12px 92px;touch-action:manipulation;overflow-x:hidden;
+  background:var(--bg);color:var(--tx);font:17px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif
+}
+header{padding:6px 2px 10px}
+h1{margin:0;font-size:25px;letter-spacing:-0.01em}
+.sub{color:var(--mu);font-size:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.pill{background:var(--soft);color:var(--tx);border:1px solid var(--bd);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+.pill.bad{background:rgba(180,35,24,.12);color:var(--bad);border-color:rgba(180,35,24,.35)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:10px 0}
+.card.od{border-color:var(--bad);border-width:2px}
+.t{font-weight:700;font-size:17px}
+.m{color:var(--mu);font-size:14px;margin-top:2px}
+.ok{color:var(--ok);font-weight:600}
+.warn{color:var(--warn);font-weight:600}
+.bad{color:var(--bad);font-weight:700}
+.hist{font-size:13px;color:var(--mu);margin-top:10px;padding-top:8px;border-top:1px dashed var(--bd)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button{cursor:pointer;font:inherit;border-radius:10px}
+button.b{background:var(--ac);color:var(--act);border:0;padding:11px 14px;font-size:15px;font-weight:600}
+button.g{background:transparent;color:var(--ac);border:1px solid var(--ac);padding:10px 12px;font-size:14px;font-weight:600}
+button.s{background:var(--soft);color:var(--tx);border:1px solid var(--bd);padding:8px 11px;font-size:13px;font-weight:600}
+button.d{background:transparent;color:var(--bad);border:1px solid var(--bad);padding:9px 12px;font-size:14px;font-weight:600}
+a.callbtn{
+  display:inline-flex;align-items:center;text-decoration:none;background:var(--soft);color:var(--tx);
+  border:1px solid var(--bd);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600
+}
+input,select,textarea{
+  width:100%;padding:11px 12px;font-size:16px;border:1px solid var(--bd);border-radius:10px;
+  background:var(--bg);color:var(--tx);font:inherit;margin:4px 0 8px
+}
+label{display:block;font-size:13px;font-weight:600;color:var(--mu);margin-top:4px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.g2{grid-template-columns:1fr}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.chip{
+  background:var(--soft);color:var(--tx);border:1px solid var(--bd);border-radius:999px;
+  padding:7px 11px;font-size:13px;font-weight:500
+}
+.chip.on{background:var(--ac);color:var(--act);border-color:var(--ac)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+th,td{padding:8px 4px;border-bottom:1px solid var(--bd);text-align:right}
+th:first-child,td:first-child{text-align:left}
+nav{
+  position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);
+  border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px);z-index:20
+}
+nav button{
+  flex:1;padding:12px 4px;border:0;background:none;color:var(--mu);font-size:12px;font-weight:600
+}
+nav button.on{color:var(--ac);background:var(--soft)}
+.banner{
+  background:var(--soft);border:1px solid var(--ac);border-radius:12px;padding:10px 12px;
+  margin:8px 0;font-size:14px
+}
+.confirmbox{
+  background:var(--soft);border:1px solid var(--ac);border-radius:12px;padding:12px;margin-top:10px
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>HM Agency</h1>
+  <div class="sub">Independent offline order &amp; follow-up ledger · Data stays on this phone</div>
+</header>
+<main id="app"></main>
+<nav id="nav"></nav>
+
+<script>
+const STORAGE_KEY = 'hm_agency_v1';
+const PRESET_NOTES = [
+  'Waiting for party confirmation',
+  'Supplier has not confirmed the rate',
+  'Waiting for design selection',
+  'Payment confirmation pending',
+  'Delivery date to be confirmed',
+  'Party interested – call again',
+  'Order confirmed'
+];
+
+const SEED_DATA = () => ({
+  version: 1,
+  seedApplied: true,
+  rates: { supPct: 1, parPct: 1, gstPct: 5 },
+  followUps: [
+    {
+      id: 'fu_seed_1',
+      party: 'ROOPAL SAREES',
+      supplier: 'LOOMCRAFT INDUSTRIES',
+      phone: '',
+      description: 'Delivery date to be confirmed',
+      item: 'Saree Order — ROOPAL SAREES',
+      pcs: 0,
+      rate: 0,
+      gst: 5,
+      status: 'Pending',
+      due: new Date(Date.now() - 2 * 3600e3).toISOString(),
+      sourceRef: 'Wabi v56 snapshot · Active order: ROOPAL SAREES',
+      srcHash: 'hm_seed_roopal',
+      hist: [{ t: new Date().toISOString(), d: 'Imported from Wabi v56 snapshot (do not merge similar names automatically)' }]
+    },
+    {
+      id: 'fu_seed_2',
+      party: 'HOME FABRICS',
+      supplier: 'PUREWIN CREATIONS',
+      phone: '',
+      description: 'Waiting for party confirmation',
+      item: 'Saree Order — HOME FABRICS',
+      pcs: 0,
+      rate: 0,
+      gst: 5,
+      status: 'Pending',
+      due: new Date(Date.now() + 4 * 3600e3).toISOString(),
+      sourceRef: 'Wabi v56 snapshot · Active order: HOME FABRICS',
+      srcHash: 'hm_seed_homefabrics',
+      hist: [{ t: new Date().toISOString(), d: 'Imported from Wabi v56 snapshot' }]
+    },
+    {
+      id: 'fu_seed_3',
+      party: 'VIPUL CREATION',
+      supplier: 'VIPUL',
+      phone: '',
+      description: 'Payment confirmation pending',
+      item: 'Bill / Attachment — VIPULCREATIONXSAL17X1979X11.PDF',
+      pcs: 0,
+      rate: 0,
+      gst: 5,
+      status: 'Pending',
+      due: new Date(Date.now() - 5 * 3600e3).toISOString(),
+      sourceRef: 'Wabi v56 snapshot · VIPULCREATIONXSAL17X1979X11.PDF',
+      srcHash: 'hm_seed_vipul_pdf',
+      hist: [{ t: new Date().toISOString(), d: 'Imported from Wabi v56 snapshot' }]
+    },
+    {
+      id: 'fu_seed_4',
+      party: 'NICE FEEL',
+      supplier: 'K D WEAVING HUB',
+      phone: '',
+      description: 'Bhejna hai ye maal? — Delivery date to be confirmed',
+      item: 'Saree Dispatch Query — NICE FEEL',
+      pcs: 0,
+      rate: 0,
+      gst: 5,
+      status: 'Pending',
+      due: new Date(Date.now() + 24 * 3600e3).toISOString(),
+      sourceRef: 'Wabi v56 snapshot · "Bhejna hai ye maal?"',
+      srcHash: 'hm_seed_bhejna',
+      hist: [{ t: new Date().toISOString(), d: 'Imported from Wabi v56 snapshot' }]
+    },
+    {
+      id: 'fu_seed_5',
+      party: 'NAVJIVAN',
+      supplier: 'AMBICA CREATION',
+      phone: '',
+      description: 'Bill no 1725 1763 1766 — Payment confirmation pending',
+      item: 'Bills 1725, 1763, 1766',
+      pcs: 0,
+      rate: 0,
+      gst: 5,
+      status: 'Pending',
+      due: new Date(Date.now() + 48 * 3600e3).toISOString(),
+      sourceRef: 'Wabi v56 snapshot · "Bill no 1725 1763 1766"',
+      srcHash: 'hm_seed_bills_1725',
+      hist: [{ t: new Date().toISOString(), d: 'Imported from Wabi v56 snapshot' }]
+    },
+    {
+      id: 'fu_seed_6',
+      party: 'HRIDA',
+      supplier: 'SHREEJI WEAVES',
+      phone: '',
+      description: 'Waiting for design selection',
+      item: 'Saree Selection — HRIDA',
+      pcs: 0,
+      rate: 0,
+      gst: 5,
+      status: 'Pending',
+      due: new Date(Date.now() + 72 * 3600e3).toISOString(),
+      sourceRef: 'Wabi v56 snapshot · Active order: HRIDA',
+      srcHash: 'hm_seed_hrida',
+      hist: [{ t: new Date().toISOString(), d: 'Imported from Wabi v56 snapshot' }]
+    }
+  ],
+  orders: [
+    {
+      id: 'ord_seed_1',
+      party: 'ROOPAL SAREES',
+      supplier: 'LOOMCRAFT INDUSTRIES',
+      item: 'Wholesale Saree Lot (v56 Snapshot)',
+      pcs: 0,
+      rate: 0,
+      gst: 5,
+      taxableAmount: 0,
+      totalAmount: 0,
+      confirmed: true,
+      sourceRef: 'Wabi v56 snapshot',
+      createdAt: new Date().toISOString(),
+      hist: [{ t: new Date().toISOString(), d: 'Imported from Wabi v56 snapshot (details can be updated)' }]
+    },
+    {
+      id: 'ord_seed_2',
+      party: 'M D CREATION',
+      supplier: 'PUREWIN CREATIONS',
+      item: 'Wholesale Saree Lot (v56 Snapshot)',
+      pcs: 0,
+      rate: 0,
+      gst: 5,
+      taxableAmount: 0,
+      totalAmount: 0,
+      confirmed: true,
+      sourceRef: 'Wabi v56 snapshot',
+      createdAt: new Date().toISOString(),
+      hist: [{ t: new Date().toISOString(), d: 'Imported from Wabi v56 snapshot' }]
+    },
+    {
+      id: 'ord_seed_3',
+      party: 'ADHYA',
+      supplier: 'K D WEAVING HUB',
+      item: 'Wholesale Saree Lot (v56 Snapshot)',
+      pcs: 0,
+      rate: 0,
+      gst: 5,
+      taxableAmount: 0,
+      totalAmount: 0,
+      confirmed: true,
+      sourceRef: 'Wabi v56 snapshot',
+      createdAt: new Date().toISOString(),
+      hist: [{ t: new Date().toISOString(), d: 'Imported from Wabi v56 snapshot' }]
+    },
+    {
+      id: 'ord_seed_4',
+      party: 'MULTIFAB',
+      supplier: 'SHREE UJI WEAVES',
+      item: 'Wholesale Saree Lot (v56 Snapshot)',
+      pcs: 0,
+      rate: 0,
+      gst: 5,
+      taxableAmount: 0,
+      totalAmount: 0,
+      confirmed: true,
+      sourceRef: 'Wabi v56 snapshot',
+      createdAt: new Date().toISOString(),
+      hist: [{ t: new Date().toISOString(), d: 'Imported from Wabi v56 snapshot' }]
+    },
+    {
+      id: 'ord_seed_5',
+      party: 'PYARI SEEMA',
+      supplier: 'DIVINE FABRICS',
+      item: 'Wholesale Saree Lot (v56 Snapshot)',
+      pcs: 0,
+      rate: 0,
+      gst: 5,
+      taxableAmount: 0,
+      totalAmount: 0,
+      confirmed: true,
+      sourceRef: 'Wabi v56 snapshot',
+      createdAt: new Date().toISOString(),
+      hist: [{ t: new Date().toISOString(), d: 'Imported from Wabi v56 snapshot' }]
+    },
+    {
+      id: 'ord_seed_6',
+      party: 'GAJANAND SHAMI BHAI',
+      supplier: 'OCEAN POLYFILM',
+      item: 'Wholesale Saree Lot (v56 Snapshot)',
+      pcs: 0,
+      rate: 0,
+      gst: 5,
+      taxableAmount: 0,
+      totalAmount: 0,
+      confirmed: true,
+      sourceRef: 'Wabi v56 snapshot',
+      createdAt: new Date().toISOString(),
+      hist: [{ t: new Date().toISOString(), d: 'Imported from Wabi v56 snapshot' }]
+    },
+    {
+      id: 'ord_seed_7',
+      party: 'VANDANA',
+      supplier: 'LOOMCRAFT INDUSTRIES',
+      item: 'Wholesale Saree Lot (v56 Snapshot)',
+      pcs: 0,
+      rate: 0,
+      gst: 5,
+      taxableAmount: 0,
+      totalAmount: 0,
+      confirmed: true,
+      sourceRef: 'Wabi v56 snapshot',
+      createdAt: new Date().toISOString(),
+      hist: [{ t: new Date().toISOString(), d: 'Imported from Wabi v56 snapshot' }]
+    }
+  ],
+  statements: []
+});
+
+let S = SEED_DATA();
+let tab = 'fu';
+let statusFilter = 'Pending';
+let expandedId = null;
+let orderDraft = null; // { fuId, party, supplier, item, pcs, rate, gst, phone }
+let bannerMsg = '';
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      saveState();
+      return;
+    }
+    const parsed = JSON.parse(raw);
+    S = Object.assign(SEED_DATA(), parsed, {
+      rates: Object.assign({ supPct: 1, parPct: 1, gstPct: 5 }, parsed.rates || {}),
+      followUps: Array.isArray(parsed.followUps) ? parsed.followUps : SEED_DATA().followUps,
+      orders: Array.isArray(parsed.orders) ? parsed.orders : SEED_DATA().orders,
+      statements: Array.isArray(parsed.statements) ? parsed.statements : []
+    });
+  } catch (_) {
+    bannerMsg = 'Could not read saved phone storage; loaded safe defaults.';
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(S));
+  } catch (_) {
+    bannerMsg = 'Storage full or blocked on this device. Export a JSON backup now.';
+  }
+}
+
+const nowIso = () => new Date().toISOString();
+const uid = (p = 'id') => p + '_' + Math.random().toString(36).slice(2, 9);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[c]));
+const norm = s => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
+const hashStr = s => {
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return 'h_' + (h >>> 0).toString(36);
+};
+const fmtDate = iso => {
+  if (!iso) return 'Not set';
+  const d = new Date(iso);
+  if (isNaN(d)) return 'Not set';
+  return d.toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+};
+const addHist = (obj, text) => {
+  obj.hist = Array.isArray(obj.hist) ? obj.hist : [];
+  obj.hist.push({ t: nowIso(), d: text });
+};
+
+function calcDue(preset, customDateStr, currentDueIso) {
+  const base = new Date();
+  if (preset === 'today') {
+    const d = new Date(base);
+    d.setHours(18, 0, 0, 0);
+    if (d <= base) d.setTime(base.getTime() + 2 * 3600e3);
+    return d.toISOString();
+  }
+  if (preset === 'tomorrow') {
+    const d = new Date(base);
+    d.setDate(d.getDate() + 1);
+    d.setHours(10, 0, 0, 0);
+    return d.toISOString();
+  }
+  if (preset === '3d') {
+    const d = new Date(base);
+    d.setDate(d.getDate() + 3);
+    d.setHours(10, 0, 0, 0);
+    return d.toISOString();
+  }
+  if (preset === 'week') {
+    const d = new Date(base);
+    d.setDate(d.getDate() + 7);
+    d.setHours(10, 0, 0, 0);
+    return d.toISOString();
+  }
+  if (preset === 'snooze') {
+    const cur = currentDueIso && !isNaN(new Date(currentDueIso)) ? new Date(currentDueIso) : base;
+    const anchor = cur > base ? cur : base;
+    return new Date(anchor.getTime() + 24 * 3600e3).toISOString();
+  }
+  if (preset === 'custom' && customDateStr) {
+    const d = new Date(customDateStr + 'T10:00:00');
+    if (!isNaN(d)) return d.toISOString();
+  }
+  return base.toISOString();
+}
+
+function quickParse(text) {
+  const pcsMatch = text.match(/(\d+)\s*(?:pcs|pc|piece|pieces|saree|sarees)\b/i);
+  const rateMatch = text.match(/(?:₹|rs\.?|rate)\s*(\d+(?:\.\d+)?)/i) || text.match(/(\d+(?:\.\d+)?)\s*\/\s*(?:pc|piece)/i);
+  const phoneMatch = text.match(/(?:\+91[\s-]?)?([6-9]\d{9})\b/);
+  const firstLine = (text.split(/\r?\n/).find(l => l.trim()) || '').trim().slice(0, 80);
+  return {
+    pcs: pcsMatch ? Number(pcsMatch[1]) : 0,
+    rate: rateMatch ? Number(rateMatch[1]) : 0,
+    phone: phoneMatch ? phoneMatch[1] : '',
+    item: firstLine
+  };
+}
+
+function createFollowUp({ party, supplier, phone, description, item, pcs, rate, sourceRef, preset }) {
+  const cleanText = String(description || item || sourceRef || '').trim();
+  if (!cleanText) return { ok: false, msg: 'Enter a description, item, or source message first.' };
+  const srcKey = sourceRef && sourceRef.trim()
+    ? 'ref:' + norm(sourceRef)
+    : 'txt:' + norm(party) + '|' + norm(supplier) + '|' + norm(cleanText);
+  const srcHash = hashStr(srcKey);
+  if (S.followUps.some(f => f.srcHash === srcHash)) {
+    return { ok: false, msg: 'Skipped duplicate: this source reference or entry already exists.' };
+  }
+  const p = quickParse(cleanText);
+  const fu = {
+    id: uid('fu'),
+    party: String(party || '').trim(),
+    supplier: String(supplier || '').trim(),
+    phone: String(phone || p.phone || '').trim(),
+    description: String(description || 'Waiting for party confirmation').trim(),
+    item: String(item || p.item || '').trim(),
+    pcs: Number(pcs) > 0 ? Number(pcs) : p.pcs,
+    rate: Number(rate) > 0 ? Number(rate) : p.rate,
+    gst: Number(S.rates.gstPct) || 5,
+    status: 'Pending',
+    due: calcDue(preset || 'tomorrow'),
+    sourceRef: String(sourceRef || '').trim(),
+    srcHash,
+    hist: [{ t: nowIso(), d: 'Created follow-up' }]
+  };
+  S.followUps.push(fu);
+  saveState();
+  return { ok: true, msg: 'Follow-up saved.' };
+}
+
+function missingOrderFields(d) {
+  const m = [];
+  if (!String(d.party || '').trim()) m.push('Customer / Party name');
+  if (!String(d.supplier || '').trim()) m.push('Supplier name');
+  if (!String(d.item || '').trim()) m.push('Item / Design');
+  if (!(Number(d.pcs) > 0)) m.push('Pieces');
+  if (!(Number(d.rate) > 0)) m.push('Rate per piece');
+  return m;
+}
+
+function openOrderFlowFor(fu) {
+  orderDraft = {
+    fuId: fu.id,
+    party: fu.party || '',
+    supplier: fu.supplier || '',
+    item: fu.item || '',
+    pcs: fu.pcs || 0,
+    rate: fu.rate || 0,
+    gst: Number(fu.gst) || Number(S.rates.gstPct) || 5,
+    phone: fu.phone || ''
+  };
+  tab = 'orders';
+}
+
+function commitConfirmedOrder(draft) {
+  const m = missingOrderFields(draft);
+  if (m.length) {
+    bannerMsg = 'Please fill missing details first: ' + m.join(', ') + '.';
+    return false;
+  }
+  const pcs = Number(draft.pcs);
+  const rate = Number(draft.rate);
+  const gst = Number(draft.gst) >= 0 ? Number(draft.gst) : (Number(S.rates.gstPct) || 5);
+  const taxableAmount = Math.round(pcs * rate);
+  const totalAmount = Math.round(taxableAmount * (1 + gst / 100));
+  const ord = {
+    id: uid('ord'),
+    party: draft.party.trim(),
+    supplier: draft.supplier.trim(),
+    item: draft.item.trim(),
+    pcs,
+    rate,
+    gst,
+    taxableAmount,
+    totalAmount,
+    confirmed: true,
+    sourceRef: draft.fuId ? ('Follow-up ' + draft.fuId) : 'Direct entry',
+    createdAt: nowIso(),
+    hist: [{ t: nowIso(), d: 'Confirmed by user and saved to HM Agency orders' }]
+  };
+  S.orders.push(ord);
+  if (draft.fuId) {
+    const fu = S.followUps.find(x => x.id === draft.fuId);
+    if (fu) {
+      fu.status = 'Completed';
+      fu.party = ord.party;
+      fu.supplier = ord.supplier;
+      fu.item = ord.item;
+      fu.pcs = pcs;
+      fu.rate = rate;
+      if (draft.phone) fu.phone = draft.phone.trim();
+      addHist(fu, 'Converted to confirmed order ' + ord.id + ' (₹' + totalAmount.toLocaleString('en-IN') + ')');
+    }
+  }
+  orderDraft = null;
+  saveState();
+  bannerMsg = 'Confirmed order saved for ' + ord.party + ' (₹' + totalAmount.toLocaleString('en-IN') + ').';
+  return true;
+}
+
+function importBackupData(rawText) {
+  let d;
+  try {
+    d = JSON.parse(rawText);
+  } catch (_) {
+    return 'Invalid JSON text. Nothing was changed.';
+  }
+  if (!d || typeof d !== 'object') return 'Backup structure not recognized.';
+
+  let addedFu = 0;
+  let addedOrd = 0;
+
+  // Support HM Agency export format as well as Wabi/Saree Order Book export shapes
+  const incomingFu = Array.isArray(d.followUps) ? d.followUps : (Array.isArray(d.fu) ? d.fu : []);
+  const existingHashes = new Set(S.followUps.map(x => x.srcHash).filter(Boolean));
+  const existingIds = new Set(S.followUps.map(x => x.id).filter(Boolean));
+
+  incomingFu.forEach(item => {
+    if (!item || typeof item !== 'object') return;
+    const h = item.srcHash || item.src || hashStr('imp|' + norm(item.party || '') + '|' + norm(item.supplier || item.chat || '') + '|' + norm(item.description || item.note || item.item || item.raw || ''));
+    if (existingHashes.has(h) || (item.id && existingIds.has(item.id))) return;
+    existingHashes.add(h);
+    if (item.id) existingIds.add(item.id);
+    S.followUps.push({
+      id: item.id || uid('fu'),
+      party: String(item.party || '').trim(),
+      supplier: String(item.supplier || '').trim(),
+      phone: String(item.phone || '').trim(),
+      description: String(item.description || item.note || 'Imported follow-up').trim(),
+      item: String(item.item || '').trim(),
+      pcs: Number(item.pcs) || 0,
+      rate: Number(item.rate) || 0,
+      gst: Number(item.gst) || Number(S.rates.gstPct) || 5,
+      status: ['Pending', 'Completed', 'Dismissed'].includes(item.status) ? item.status : (item.status === 'Done' ? 'Completed' : 'Pending'),
+      due: item.due || calcDue('tomorrow'),
+      sourceRef: String(item.sourceRef || item.chat || item.raw || '').trim(),
+     
